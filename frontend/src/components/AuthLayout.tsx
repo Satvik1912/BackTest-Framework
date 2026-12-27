@@ -57,14 +57,14 @@ export default function AuthLayout({
 
           <div className="mt-auto">
             <p className="text-3xl font-bold leading-tight max-w-sm">
-              Build, test and trade<br />
+              Build and test<br />
               <span className="bg-gradient-to-r from-cyan-300 to-violet-300 bg-clip-text text-transparent">
                 your own strategies.
               </span>
             </p>
             <p className="mt-4 max-w-md text-blue-100/85 text-sm">
-              One platform for everything that happens after you have an idea —
-              research it, automate it, and stay on top of it with live alerts.
+              Test your ideas on years of market data, and scan Nifty stocks
+              for swing setups, all in one place.
             </p>
 
             <blockquote className="mt-10 max-w-md rounded-2xl border border-amber-500/20 bg-black/30 backdrop-blur-sm p-5">

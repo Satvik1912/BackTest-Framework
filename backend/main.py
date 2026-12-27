@@ -11,6 +11,7 @@ from controllers import (
     indicator_controller,
     job_controller,
     strategy_controller,
+    swing_controller,
 )
 from db import SessionLocal
 from engine.job_executor import JobExecutor
@@ -67,3 +68,4 @@ app.include_router(indicator_controller.router)
 app.include_router(strategy_controller.router)
 app.include_router(job_controller.router)
 app.include_router(admin_controller.router)
+app.include_router(swing_controller.router)

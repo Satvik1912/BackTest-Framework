@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom"
 import axios from "axios"
 import { getJobs } from "../api/jobs"
 import { BacktestJob } from "../types"
+import PageHero from "../components/PageHero"
 
 const POLL_INTERVAL_MS = 5000
 
@@ -25,20 +26,20 @@ function formatDateTime(iso?: string): string {
 
 function StatusBadge({ status }: { status: BacktestJob["status"] }) {
   if (status === "PENDING") {
-    return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-yellow-100 text-yellow-800">PENDING</span>
+    return <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-900">PENDING</span>
   }
   if (status === "RUNNING") {
     return (
-      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800">
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
         <span className="h-2 w-2 rounded-full bg-blue-500 animate-pulse"></span>
         RUNNING
       </span>
     )
   }
   if (status === "DONE") {
-    return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800">DONE</span>
+    return <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">DONE</span>
   }
-  return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800">FAILED</span>
+  return <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-rose-100 text-rose-800">FAILED</span>
 }
 
 export default function JobsPage() {
@@ -92,7 +93,7 @@ export default function JobsPage() {
         <p className="text-gray-500 mb-6">Run a backtest from a strategy to see results here.</p>
         <Link
           to="/dashboard/strategies/new"
-          className="inline-flex items-center bg-blue-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700 transition-colors"
+          className="btn-primary px-4 py-2 rounded-xl"
         >
           New Strategy
         </Link>
@@ -102,18 +103,15 @@ export default function JobsPage() {
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Backtest Jobs</h1>
-          <p className="text-sm text-gray-500 mt-1">{jobs.length} total</p>
-        </div>
-        <Link
-          to="/dashboard/strategies/new"
-          className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors"
-        >
-          New Strategy
-        </Link>
-      </div>
+      <PageHero
+        title="Backtest Jobs"
+        subtitle={`${jobs.length} total. Open a finished job to see its trades and equity curve.`}
+        action={
+          <Link to="/dashboard/strategies/new" className="btn-gold px-5 py-2.5 rounded-xl text-sm">
+            New Strategy
+          </Link>
+        }
+      />
 
       {error && (
         <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
@@ -121,10 +119,10 @@ export default function JobsPage() {
         </div>
       )}
 
-      <div className="bg-white rounded-xl border border-gray-200 overflow-x-auto">
+      <div className="bg-white rounded-2xl border border-slate-200 overflow-x-auto shadow-lg shadow-indigo-500/5 animate-fade-up">
         <table className="w-full text-sm min-w-[720px]">
-          <thead className="bg-gray-50 border-b border-gray-200">
-            <tr className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+          <thead className="bg-indigo-950">
+            <tr className="text-left text-xs font-semibold text-indigo-100 uppercase tracking-wider">
               <th className="px-4 py-3">Strategy</th>
               <th className="px-4 py-3">Ticker</th>
               <th className="px-4 py-3">Interval</th>
@@ -136,7 +134,7 @@ export default function JobsPage() {
           </thead>
           <tbody className="divide-y divide-gray-100">
             {jobs.map((job) => (
-              <tr key={job.jobId} className="hover:bg-gray-50">
+              <tr key={job.jobId} className="hover:bg-indigo-50/60 transition-colors">
                 <td className="px-4 py-3 font-medium text-gray-900">
                   {job.strategyName ?? "—"}
                 </td>
@@ -154,7 +152,7 @@ export default function JobsPage() {
                     <button
                       type="button"
                       onClick={() => navigate(`/dashboard/jobs/${job.jobId}`)}
-                      className="text-sm font-medium text-blue-600 hover:text-blue-700"
+                      className="text-sm font-medium text-indigo-700 hover:text-indigo-900"
                     >
                       View Results
                     </button>

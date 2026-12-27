@@ -23,11 +23,6 @@ const ROADMAP = [
     title: "Platform metrics",
     body: "See active users, queued jobs, and worker throughput at a glance.",
   },
-  {
-    icon: "🤖",
-    title: "AutoTrade controls",
-    body: "Review and pause live-trading deployments when AutoTrade launches.",
-  },
 ]
 
 export default function AdminHome() {
@@ -106,7 +101,7 @@ export default function AdminHome() {
             In progress
           </span>
         </div>
-        <div className="grid gap-5 md:grid-cols-3">
+        <div className="grid gap-5 md:grid-cols-2">
           {ROADMAP.map((r) => (
             <div
               key={r.title}

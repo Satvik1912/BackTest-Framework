@@ -21,11 +21,11 @@ export default function Navbar() {
 
   const isActive = (path: string) =>
     location.pathname.startsWith(path)
-      ? "text-blue-600 border-b-2 border-blue-600"
-      : "text-gray-600 hover:text-gray-900"
+      ? "bg-white/15 text-white"
+      : "text-indigo-100/80 hover:text-white hover:bg-white/10"
 
   return (
-    <nav className="bg-white border-b border-gray-200">
+    <nav className="sticky top-0 z-40 bg-slate-950/95 backdrop-blur border-b border-amber-400/20">
       <div className="max-w-7xl mx-auto px-3 sm:px-4">
         <div className="flex items-center justify-between h-16 gap-2">
 
@@ -36,32 +36,37 @@ export default function Navbar() {
                 alt="Profit Life"
                 className="h-8 w-8 sm:h-9 sm:w-9 object-contain"
               />
-              <span className="hidden sm:inline text-xl font-bold bg-gradient-to-r from-amber-600 to-amber-500 bg-clip-text text-transparent">
+              <span className="hidden sm:inline text-xl font-bold bg-gradient-to-r from-amber-200 to-amber-400 bg-clip-text text-transparent">
                 Profit Life
               </span>
             </Link>
 
-            <div className="flex items-center gap-4 sm:gap-6 min-w-0">
+            <div className="flex items-center gap-1 sm:gap-2 min-w-0">
               <Link
                 to="/dashboard/strategies"
-                className={`text-sm font-medium pb-1 transition-colors ${isActive("/dashboard/strategies")}`}>
+                className={`text-sm font-medium px-2.5 sm:px-3 py-1.5 rounded-lg transition-colors ${isActive("/dashboard/strategies")}`}>
                 Strategies
               </Link>
               <Link
                 to="/dashboard/jobs"
-                className={`text-sm font-medium pb-1 transition-colors ${isActive("/dashboard/jobs")}`}>
+                className={`text-sm font-medium px-2.5 sm:px-3 py-1.5 rounded-lg transition-colors ${isActive("/dashboard/jobs")}`}>
                 Jobs
+              </Link>
+              <Link
+                to="/dashboard/swing"
+                className={`text-sm font-medium px-2.5 sm:px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors ${isActive("/dashboard/swing")}`}>
+                Swing Scan
               </Link>
             </div>
           </div>
 
           <div className="flex items-center gap-2 sm:gap-4 shrink-0">
-            <span className="hidden md:inline text-sm text-gray-500 truncate max-w-[180px]">
+            <span className="hidden md:inline text-sm text-indigo-100/70 truncate max-w-[180px]">
               {user?.email}
             </span>
             <button
               onClick={handleLogout}
-              className="text-sm text-gray-600 hover:text-red-600 transition-colors font-medium"
+              className="text-sm text-indigo-100 hover:text-rose-300 transition-colors font-medium"
             >
               Logout
             </button>

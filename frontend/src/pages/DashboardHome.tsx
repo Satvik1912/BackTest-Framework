@@ -45,6 +45,14 @@ const QUICK_ACTIONS: {
     gradient: "from-emerald-500 to-teal-600",
     cta: "View jobs",
   },
+  {
+    to: "/dashboard/swing",
+    icon: "🔎",
+    title: "Swing Scan",
+    body: "Scan Nifty stocks and see a Buy, Watch or Don't buy verdict for each one.",
+    gradient: "from-amber-500 to-orange-600",
+    cta: "Open scanner",
+  },
 ]
 
 const DATA_LIMITS: {
@@ -92,31 +100,11 @@ const DATA_LIMITS: {
   },
 ]
 
-const COMING_SOON = [
-  {
-    icon: "🤖",
-    title: "AutoTrade",
-    body: "Promote a backtested strategy to your live demat account with risk caps and a kill switch.",
-    accent: "from-purple-500/10 to-fuchsia-500/10",
-  },
-  {
-    icon: "🔔",
-    title: "Live Signals",
-    body: "Get instant push alerts on your phone the moment a strategy condition triggers.",
-    accent: "from-blue-500/10 to-cyan-500/10",
-  },
-]
-
-function SectionHeader({ title, sub, badge, badgeTone = "slate" }: {
+function SectionHeader({ title, sub, badge }: {
   title: string
   sub?: string
   badge?: string
-  badgeTone?: "slate" | "amber"
 }) {
-  const tones: Record<string, string> = {
-    slate: "text-slate-700 bg-slate-100 border-slate-200",
-    amber: "text-amber-700 bg-amber-50 border-amber-200",
-  }
   return (
     <div className="flex items-end justify-between mb-4 gap-3">
       <div>
@@ -124,7 +112,7 @@ function SectionHeader({ title, sub, badge, badgeTone = "slate" }: {
         {sub && <p className="text-sm text-gray-500 mt-0.5">{sub}</p>}
       </div>
       {badge && (
-        <span className={`text-[10px] font-semibold border px-2 py-0.5 rounded-full uppercase tracking-wider whitespace-nowrap ${tones[badgeTone]}`}>
+        <span className="text-[10px] font-semibold border px-2 py-0.5 rounded-full uppercase tracking-wider whitespace-nowrap text-slate-700 bg-slate-100 border-slate-200">
           {badge}
         </span>
       )}
@@ -140,7 +128,7 @@ export default function DashboardHome() {
     <div className="space-y-10">
 
       {/* Hero greeting */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 text-white p-8 sm:p-12 shadow-2xl shadow-indigo-900/20 ring-1 ring-white/5">
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-indigo-950 to-violet-950 text-white p-8 sm:p-12 shadow-2xl shadow-indigo-900/20 ring-1 ring-white/5">
         {/* Soft radial highlights */}
         <div
           aria-hidden
@@ -154,7 +142,7 @@ export default function DashboardHome() {
         {/* Floating accent blob */}
         <div
           aria-hidden
-          className="absolute -top-24 -right-24 h-72 w-72 rounded-full bg-gradient-to-br from-blue-400/30 to-purple-500/20 blur-3xl"
+          className="absolute -top-24 -right-24 h-72 w-72 rounded-full bg-gradient-to-br from-amber-400/30 to-violet-500/30 blur-3xl animate-drift"
         />
         <div className="relative">
           <div className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/20 px-3 py-1 text-xs font-medium text-blue-100 backdrop-blur-sm">
@@ -174,7 +162,7 @@ export default function DashboardHome() {
           <div className="mt-7 flex flex-wrap gap-3">
             <Link
               to="/dashboard/strategies/new"
-              className="group inline-flex items-center gap-2 bg-white text-slate-900 hover:bg-blue-50 px-5 py-2.5 rounded-xl text-sm font-semibold shadow-lg shadow-blue-900/20 hover:shadow-xl hover:shadow-blue-900/30 transition-all"
+              className="group btn-gold gap-2 px-5 py-2.5 rounded-xl text-sm"
             >
               <span className="text-base leading-none">+</span> New strategy
               <span className="opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all">→</span>
@@ -192,12 +180,13 @@ export default function DashboardHome() {
       {/* Quick actions */}
       <section>
         <SectionHeader title="Quick actions" sub="Jump straight into the most common workflows." />
-        <div className="grid gap-5 md:grid-cols-3">
-          {QUICK_ACTIONS.map((a) => (
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {QUICK_ACTIONS.map((a, position) => (
             <Link
               key={a.to}
               to={a.to}
-              className={`group relative bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col transition-all hover:-translate-y-1 hover:shadow-2xl ${GLOW[a.gradient]}`}
+              style={{ animationDelay: `${position * 70}ms` }}
+              className={`group relative bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col transition-all animate-fade-up hover:-translate-y-1 hover:shadow-2xl ${GLOW[a.gradient]}`}
             >
               <div className={`h-1.5 bg-gradient-to-r ${a.gradient}`} />
               {/* Subtle hover glow background */}
@@ -294,37 +283,6 @@ export default function DashboardHome() {
         </div>
       </section>
 
-      {/* Coming soon */}
-      <section>
-        <SectionHeader title="Coming next to your workspace" badge="In progress" badgeTone="amber" />
-        <div className="grid gap-5 md:grid-cols-2">
-          {COMING_SOON.map((c) => (
-            <div
-              key={c.title}
-              className="group relative bg-white rounded-2xl border border-dashed border-slate-300 p-6 overflow-hidden hover:border-slate-400 transition-colors"
-            >
-              <div
-                aria-hidden
-                className={`pointer-events-none absolute -top-12 -right-12 h-40 w-40 rounded-full bg-gradient-to-br ${c.accent} blur-2xl opacity-70 group-hover:opacity-100 transition-opacity`}
-              />
-              <div className="relative flex items-start gap-4">
-                <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-slate-50 to-slate-100 text-2xl flex items-center justify-center border border-slate-200 shadow-sm">
-                  {c.icon}
-                </div>
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="font-semibold text-gray-900 tracking-tight">{c.title}</h3>
-                    <span className="text-[10px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full uppercase tracking-wider">
-                      Coming soon
-                    </span>
-                  </div>
-                  <p className="mt-1.5 text-sm text-gray-600 leading-relaxed">{c.body}</p>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
     </div>
   )
 }

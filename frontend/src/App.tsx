@@ -11,6 +11,7 @@ import StrategiesListPage from "./pages/StrategiesListPage"
 import StrategyBuilder from "./pages/StrategyBuilder"
 import JobsPage from "./pages/JobsPage"
 import JobDetailPage from "./pages/JobDetailPage"
+import SwingScannerPage from "./pages/SwingScannerPage"
 import AdminLoginPage from "./pages/AdminLoginPage"
 import AdminRegisterPage from "./pages/AdminRegisterPage"
 import AdminLayout from "./pages/AdminLayout"
@@ -59,6 +60,7 @@ export default function App() {
             <Route path="strategies/new" element={<StrategyBuilder />} />
             <Route path="jobs" element={<JobsPage />} />
             <Route path="jobs/:jobId" element={<JobDetailPage />} />
+            <Route path="swing" element={<SwingScannerPage />} />
           </Route>
 
           <Route path="/admin" element={

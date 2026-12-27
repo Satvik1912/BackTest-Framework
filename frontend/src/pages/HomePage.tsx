@@ -2,8 +2,6 @@ import { Link, useNavigate } from "react-router-dom"
 import CandlestickBackdrop from "../components/CandlestickBackdrop"
 import QuotesMarquee from "../components/QuotesMarquee"
 
-type AppStatus = "LIVE" | "SOON"
-
 type AppCard = {
   key: string
   name: string
@@ -11,9 +9,8 @@ type AppCard = {
   description: string
   icon: string
   gradient: string
-  status: AppStatus
   ctaLabel: string
-  ctaHref?: string
+  ctaHref: string
   bullets: string[]
 }
 
@@ -26,7 +23,6 @@ const APPS: AppCard[] = [
       "Combine indicators with simple AND / OR rules, run the strategy across NSE history, and see win rate, profit factor, drawdown, Sharpe and a full trade log in seconds.",
     icon: "📈",
     gradient: "from-blue-500 to-indigo-600",
-    status: "LIVE",
     ctaLabel: "Explore BackTest",
     ctaHref: "/products/backtest",
     bullets: [
@@ -36,35 +32,19 @@ const APPS: AppCard[] = [
     ],
   },
   {
-    key: "autotrade",
-    name: "AutoTrade",
-    tagline: "Promote a backtested strategy to your live demat account.",
+    key: "swing",
+    name: "Swing Scan",
+    tagline: "See which Nifty stocks are worth a look today.",
     description:
-      "Connect your broker once and let your validated strategy place orders for you — with daily risk caps, position limits and a one-click kill switch built in.",
-    icon: "🤖",
-    gradient: "from-emerald-500 to-teal-600",
-    status: "SOON",
-    ctaLabel: "Coming soon",
+      "Check every stock in a Nifty list, from the Nifty 50 to the Nifty 500, against five swing setups on daily closes, and get a clear verdict for each one with the reason behind it.",
+    icon: "🔎",
+    gradient: "from-amber-500 to-orange-600",
+    ctaLabel: "Open Swing Scan",
+    ctaHref: "/dashboard/swing",
     bullets: [
-      "Plug-and-play broker connection",
-      "Daily loss limits and position sizing rules",
-      "Pause or stop with a single tap",
-    ],
-  },
-  {
-    key: "signals",
-    name: "Live Signals",
-    tagline: "Get a phone notification the moment your strategy triggers.",
-    description:
-      "Subscribe to any of your strategies and receive instant push alerts on entries, exits and stop hits — so you can act on the move even when you're away from the screen.",
-    icon: "🔔",
-    gradient: "from-fuchsia-500 to-rose-500",
-    status: "SOON",
-    ctaLabel: "Coming soon",
-    bullets: [
-      "Real-time entry, exit and stoploss alerts",
-      "Per-strategy notification rules",
-      "Works on Android and iOS",
+      "Buy, Watch or Don't buy for every stock",
+      "Breakouts, pullbacks and 200-day reclaims",
+      "Trigger price and volume at a glance",
     ],
   },
 ]
@@ -72,14 +52,8 @@ const APPS: AppCard[] = [
 const FEATURES = [
   { icon: "🇮🇳", title: "Built for Indian markets", body: "Backtest NSE tickers like TATASTEEL.NS, RELIANCE.NS, INFY.NS." },
   { icon: "⏱️", title: "Asynchronous engine",       body: "Every backtest is queued to a worker pool — fire as many runs as you need." },
-  { icon: "🧩", title: "Modular by design",          body: "Indicators today, automation and live signals coming next." },
+  { icon: "🧩", title: "Modular by design",          body: "Mix trend, momentum, volatility and volume indicators in one strategy." },
   { icon: "🔐", title: "Private by default",         body: "Your strategies, jobs and results are scoped to your account only." },
-]
-
-const ROADMAP = [
-  { quarter: "Available now",  title: "BackTest",     body: "Build, validate and iterate strategies on historical data.",      status: "LIVE" as AppStatus },
-  { quarter: "Next up",        title: "AutoTrade",    body: "Move from paper to your live demat account with safety rails.",   status: "SOON" as AppStatus },
-  { quarter: "On the roadmap", title: "Live Signals", body: "Push alerts whenever your conditions trigger on live data.",       status: "SOON" as AppStatus },
 ]
 
 function smoothScrollTo(hash: string) {
@@ -155,8 +129,8 @@ export default function HomePage() {
             </span>
           </h1>
           <p className="mt-5 max-w-2xl mx-auto text-base sm:text-lg text-blue-100/90">
-            Profit Life is your end-to-end workbench for systematic trading — research,
-            automation and live alerts, all in one platform.
+            Profit Life is your workbench for systematic trading — backtest your strategies
+            and scan Nifty stocks for swing setups, all in one platform.
           </p>
           <div className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link
@@ -191,36 +165,29 @@ export default function HomePage() {
             Our apps
           </span>
           <h2 className="mt-3 text-3xl sm:text-4xl font-bold text-gray-900">
-            One platform, three tools for your trading workflow
+            One platform, two tools for your trading workflow
           </h2>
           <p className="mt-3 text-gray-600">
-            Start with research today, automate tomorrow, stay alerted in real time.
-            Everything you build flows seamlessly from one app to the next.
+            Test your own ideas on past data, and find stocks that match well-known chart setups.
           </p>
         </div>
 
-        <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-12 grid gap-6 md:grid-cols-2 max-w-5xl mx-auto">
           {APPS.map((app) => {
-            const isLive = app.status === "LIVE"
-            const goToApp = () => {
-              if (isLive && app.ctaHref) navigate(app.ctaHref)
-            }
+            const goToApp = () => navigate(app.ctaHref)
             return (
               <div
                 key={app.key}
-                role={isLive ? "button" : undefined}
-                tabIndex={isLive ? 0 : undefined}
+                role="button"
+                tabIndex={0}
                 onClick={goToApp}
                 onKeyDown={(e) => {
-                  if (!isLive) return
                   if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault()
                     goToApp()
                   }
                 }}
-                className={`relative bg-white rounded-3xl border ${
-                  isLive ? "border-gray-200 cursor-pointer" : "border-gray-100"
-                } overflow-hidden flex flex-col transition hover:shadow-xl hover:-translate-y-1 focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                className="relative bg-white rounded-3xl border border-gray-200 cursor-pointer overflow-hidden flex flex-col transition hover:shadow-xl hover:-translate-y-1 focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 <div className={`h-2 bg-gradient-to-r ${app.gradient}`} />
                 <div className="p-6 flex flex-col flex-1">
@@ -230,16 +197,10 @@ export default function HomePage() {
                     >
                       {app.icon}
                     </div>
-                    {isLive ? (
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-1 rounded-full">
-                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                        Live now
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-1 rounded-full">
-                        Coming soon
-                      </span>
-                    )}
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-1 rounded-full">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                      Live now
+                    </span>
                   </div>
 
                   <h3 className="mt-5 text-xl font-bold text-gray-900">{app.name}</h3>
@@ -256,24 +217,13 @@ export default function HomePage() {
                   </ul>
 
                   <div className="mt-6 pt-5 border-t border-gray-100">
-                    {isLive && app.ctaHref ? (
-                      <Link
-                        to={app.ctaHref}
-                        onClick={(e) => e.stopPropagation()}
-                        className={`inline-flex items-center justify-center w-full bg-gradient-to-r ${app.gradient} text-white font-semibold px-4 py-2.5 rounded-xl shadow hover:opacity-95 transition`}
-                      >
-                        {app.ctaLabel} →
-                      </Link>
-                    ) : (
-                      <button
-                        type="button"
-                        disabled
-                        onClick={(e) => e.stopPropagation()}
-                        className="w-full bg-gray-100 text-gray-500 font-semibold px-4 py-2.5 rounded-xl cursor-not-allowed"
-                      >
-                        {app.ctaLabel}
-                      </button>
-                    )}
+                    <Link
+                      to={app.ctaHref}
+                      onClick={(e) => e.stopPropagation()}
+                      className={`inline-flex items-center justify-center w-full bg-gradient-to-r ${app.gradient} text-white font-semibold px-4 py-2.5 rounded-xl shadow hover:opacity-95 transition`}
+                    >
+                      {app.ctaLabel} →
+                    </Link>
                   </div>
                 </div>
               </div>
@@ -300,49 +250,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Roadmap */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-        <div className="text-center max-w-2xl mx-auto">
-          <span className="inline-block text-xs font-semibold text-rose-700 bg-rose-100 px-2.5 py-1 rounded-full uppercase tracking-wide">
-            Roadmap
-          </span>
-          <h2 className="mt-3 text-3xl sm:text-4xl font-bold text-gray-900">
-            Where Profit Life is heading
-          </h2>
-          <p className="mt-3 text-gray-600">
-            A clear path from researching ideas to running them live.
-          </p>
-        </div>
-
-        <div className="mt-12 grid gap-5 md:grid-cols-3">
-          {ROADMAP.map((r, idx) => (
-            <div key={r.title} className="relative bg-white rounded-2xl border border-gray-200 p-6">
-              <div className="text-xs font-semibold text-gray-400 uppercase tracking-wider">
-                {r.quarter}
-              </div>
-              <div className="flex items-center justify-between mt-1">
-                <h3 className="text-lg font-bold text-gray-900">{r.title}</h3>
-                {r.status === "LIVE" ? (
-                  <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
-                    Live
-                  </span>
-                ) : (
-                  <span className="text-[10px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
-                    Soon
-                  </span>
-                )}
-              </div>
-              <p className="mt-2 text-sm text-gray-600 leading-relaxed">{r.body}</p>
-              {idx < ROADMAP.length - 1 && (
-                <div className="hidden md:block absolute top-1/2 -right-3 h-0.5 w-6 bg-gray-200" />
-              )}
-            </div>
-          ))}
-        </div>
-      </section>
-
       {/* Final CTA with candlestick backdrop */}
-      <section className="px-4 sm:px-6 lg:px-8 pb-24">
+      <section className="px-4 sm:px-6 lg:px-8 pt-20 pb-24">
         <div className="relative max-w-5xl mx-auto rounded-3xl bg-gradient-to-r from-blue-600 to-indigo-700 text-white p-10 sm:p-14 text-center shadow-xl overflow-hidden">
           <CandlestickBackdrop className="absolute inset-0 w-full h-full" opacity={0.15} />
           <div className="relative">
@@ -351,7 +260,7 @@ export default function HomePage() {
             </h2>
             <p className="mt-3 text-blue-100 max-w-xl mx-auto">
               Create a Profit Life account today — admin approval is quick, and you'll be
-              running backtests in minutes. AutoTrade and Live Signals are landing next.
+              running backtests in minutes.
             </p>
             <div className="mt-7 flex flex-col sm:flex-row gap-3 justify-center">
               <Link to="/register" className="bg-white text-blue-700 hover:bg-blue-50 font-semibold px-6 py-3 rounded-xl transition">
