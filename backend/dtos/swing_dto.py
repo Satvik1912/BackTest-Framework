@@ -52,8 +52,11 @@ class SwingScanDTO(BaseModel):
     processed: int = 0
     asOfBar: Optional[str] = None
     finishedAt: Optional[str] = None
+    # From this time on, a new scan downloads new prices and replaces this one.
+    refreshAfter: Optional[str] = None
     # True when NSE did not answer and the saved copy of the list was used.
     usedSavedList: bool = False
+    # On a DONE scan this means a later refresh failed and this is the older one.
     errorMessage: Optional[str] = None
     failures: list[SwingFailureDTO] = []
     stocks: list[SwingStockDTO] = []

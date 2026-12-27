@@ -46,6 +46,10 @@ class FetchError(Exception):
     """One plain line, never a traceback."""
 
 
+class RateLimited(FetchError):
+    """Yahoo is refusing requests for now. Asking for more only prolongs it."""
+
+
 def _sleep(seconds):
     time.sleep(seconds)
 
@@ -126,6 +130,8 @@ def chart(symbol, rng="5y", interval="1d", events=True):
             if host == HOSTS[-1]:
                 raise
             continue
+    if getattr(err, "code", None) == 429:
+        raise RateLimited("%s: HTTP 429 from every Yahoo host" % sym)
     raise FetchError("%s: HTTP %s from every Yahoo host" % (sym, getattr(err, "code", "?")))
 
 

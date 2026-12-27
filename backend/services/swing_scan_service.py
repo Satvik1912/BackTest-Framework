@@ -1,19 +1,24 @@
 """Runs the swing setups over a Nifty list, in a background thread.
 
-Results live in memory only: every scan is rebuilt from public daily prices,
-so nothing here touches the database. The latest scan per list is shared by
-all users, and only one scan runs at a time to stay polite to Yahoo.
+The latest finished scan of each list is saved in the database and shared by all
+users. It is reused for 12 hours; the next scan after that replaces it. Only one
+scan runs at a time to stay polite to Yahoo.
 """
 from __future__ import annotations
 
 import math
 import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 
+from pydantic import ValidationError
+
+from db import SessionLocal
 from dtos.swing_dto import SwingFailureDTO, SwingScanDTO, SwingSetupDTO, SwingStockDTO
-from swing import bars, fetch, ist, setups
+from repositories import swing_repository
+from services import swing_price_store
+from swing import bars, fetch, setups
 
 FETCH_WORKERS = 4
 MIN_BARS = 260
@@ -24,9 +29,6 @@ MIN_TURNOVER_CR = 5.0
 STOP_ATR = 2.0
 TARGET_R = 2.0
 MIN_RISK_PCT = 1.0
-# Daily bars change once a day, so a scan this recent is not repeated unless
-# some stocks failed in a way that a second try could fix.
-REUSE_FOR = timedelta(minutes=10)
 
 LISTS_DIR = Path(__file__).resolve().parent.parent / "swing" / "lists"
 
@@ -65,7 +67,8 @@ NO_SETUP_REASON = {
 
 _lock = threading.Lock()
 _run_lock = threading.Lock()
-_scans: dict[str, SwingScanDTO] = {}
+# Scans that are running, or whose last run failed. Finished ones are saved.
+_live: dict[str, SwingScanDTO] = {}
 
 
 def list_setups() -> list[SwingSetupDTO]:
@@ -82,18 +85,27 @@ def list_setups() -> list[SwingSetupDTO]:
 
 def get_scan(index: str) -> SwingScanDTO:
     with _lock:
-        scan = _scans.get(index)
-        return scan.model_copy(deep=True) if scan else SwingScanDTO(index=index)
+        live = _live.get(index)
+        live = live.model_copy(deep=True) if live else None
+    if live and live.status != "FAILED":
+        return live
+    saved = _load_saved(index)
+    if saved and live:
+        saved.errorMessage = live.errorMessage
+    return saved or live or SwingScanDTO(index=index)
 
 
 def start_scan(index: str) -> SwingScanDTO:
-    """Start a scan, or return the one already running or just finished."""
+    """Start a scan, or return the one already running or saved recently."""
+    saved = _load_saved(index)
     with _lock:
-        current = _scans.get(index)
-        if current and (current.status == "RUNNING" or _is_fresh(current)):
-            return current.model_copy(deep=True)
+        live = _live.get(index)
+        if live and live.status == "RUNNING":
+            return live.model_copy(deep=True)
+        if saved and _is_fresh(saved):
+            return saved
         scan = SwingScanDTO(index=index, status="RUNNING")
-        _scans[index] = scan
+        _live[index] = scan
         snapshot = scan.model_copy(deep=True)
     threading.Thread(target=_run, args=(scan,), name=f"swing-{index}", daemon=True).start()
     return snapshot
@@ -102,38 +114,59 @@ def start_scan(index: str) -> SwingScanDTO:
 # ---------- private ----------
 
 
+def _load_saved(index: str) -> SwingScanDTO | None:
+    with SessionLocal() as db:
+        row = swing_repository.find_scan(db, index)
+    try:
+        return SwingScanDTO.model_validate(row.result) if row else None
+    except ValidationError:
+        return None  # saved by an older version of the app: scan again
+
+
 def _is_fresh(scan: SwingScanDTO) -> bool:
-    if scan.status != "DONE" or not scan.finishedAt or any(f.retryable for f in scan.failures):
+    if not scan.refreshAfter or any(f.retryable for f in scan.failures):
         return False
-    return datetime.now(tz=timezone.utc) - datetime.fromisoformat(scan.finishedAt) < REUSE_FOR
+    return datetime.now(tz=timezone.utc) < datetime.fromisoformat(scan.refreshAfter)
 
 
 def _run(scan: SwingScanDTO) -> None:
     try:
         with _run_lock:
             _scan_list(scan)
+            if scan.status == "DONE":
+                _save(scan)
+    except fetch.RateLimited:
+        _finish(scan, "FAILED", (
+            "Yahoo Finance is refusing requests for now because it received too many. "
+            "Prices downloaded so far are saved, so wait a while and run the scan again: "
+            "it will carry on from there."
+        ))
     except Exception as exc:  # noqa: BLE001 — a scan must never stay RUNNING
         _finish(scan, "FAILED", str(exc))
 
 
 def _scan_list(scan: SwingScanDTO) -> None:
-    now = ist.utc_now()
     members, used_saved = _load_members(scan.index)
     with _lock:
         scan.total = len(members)
         scan.usedSavedList = used_saved
 
     try:
-        benchmark = _load_series(fetch.BENCHMARK, now)
+        benchmark = swing_price_store.load(fetch.BENCHMARK)
+    except fetch.RateLimited:
+        raise
     except (bars.BarsError, fetch.FetchError):
         benchmark = None  # relative strength is blank, the setups still work
 
     with ThreadPoolExecutor(max_workers=FETCH_WORKERS, thread_name_prefix="swing-fetch") as pool:
-        futures = {pool.submit(_scan_symbol, m, benchmark, now): m for m in members}
+        futures = {pool.submit(_scan_symbol, m, benchmark): m for m in members}
         for future in as_completed(futures):
             symbol = futures[future]["symbol"]
             try:
                 stock = future.result()
+            except fetch.RateLimited:
+                pool.shutdown(wait=False, cancel_futures=True)
+                raise
             except Exception as exc:  # noqa: BLE001 — isolate one bad symbol
                 with _lock:
                     scan.processed += 1
@@ -166,10 +199,23 @@ def _scan_list(scan: SwingScanDTO) -> None:
 
 
 def _finish(scan: SwingScanDTO, status: str, error: str | None = None) -> None:
+    finished = datetime.now(tz=timezone.utc)
     with _lock:
         scan.status = status
         scan.errorMessage = error
-        scan.finishedAt = datetime.now(tz=timezone.utc).isoformat()
+        scan.finishedAt = finished.isoformat()
+        if status == "DONE":
+            scan.refreshAfter = (finished + swing_price_store.KEEP_FOR).isoformat()
+
+
+def _save(scan: SwingScanDTO) -> None:
+    """Replace the saved scan of this list; from then on it is read from there."""
+    with SessionLocal() as db:
+        swing_repository.upsert_scan(
+            db, scan.index, scan.model_dump(mode="json"), datetime.fromisoformat(scan.finishedAt)
+        )
+    with _lock:
+        _live.pop(scan.index, None)
 
 
 def _load_members(index: str) -> tuple[list[dict], bool]:
@@ -180,14 +226,8 @@ def _load_members(index: str) -> tuple[list[dict], bool]:
         return fetch.parse_index_csv(saved.read_bytes()), True
 
 
-def _load_series(symbol: str, now: datetime) -> bars.Series:
-    raw = fetch.chart(symbol, "5y", "1d")
-    # Today's bar is dropped until the market closes: it is not final yet.
-    return bars.drop_unclosed(bars.parse_chart(raw, fetch.yahoo_symbol(symbol)), now)
-
-
-def _scan_symbol(member: dict, benchmark, now: datetime) -> SwingStockDTO:
-    series = _load_series(member["symbol"], now)
+def _scan_symbol(member: dict, benchmark) -> SwingStockDTO:
+    series = swing_price_store.load(member["symbol"])
     if len(series) < MIN_BARS:
         raise bars.BarsError(f"only {len(series)} days of price history")
     features = setups.Features(series, benchmark)

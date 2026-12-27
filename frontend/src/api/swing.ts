@@ -36,6 +36,7 @@ export interface SwingScan {
   processed: number
   asOfBar: string | null
   finishedAt: string | null
+  refreshAfter: string | null
   usedSavedList: boolean
   errorMessage: string | null
   failures: { symbol: string; reason: string }[]

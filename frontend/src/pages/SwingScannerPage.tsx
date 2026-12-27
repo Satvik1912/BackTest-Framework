@@ -128,7 +128,7 @@ export default function SwingScannerPage() {
       const data = await startSwingScan(index)
       setScan(data)
       if (data.status === "DONE") {
-        setNotice("This list was scanned less than 10 minutes ago, so that result is shown.")
+        setNotice("This list was already scanned in the last 12 hours, so the saved result is shown.")
       }
     } catch (err) {
       setError(extractMessage(err, "Failed to start the scan"))
@@ -192,6 +192,11 @@ export default function SwingScannerPage() {
       )}
       {notice && (
         <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-800">{notice}</div>
+      )}
+      {done && scan.errorMessage && (
+        <div className="mb-4 p-3 bg-amber-50 border border-amber-200 rounded-lg text-sm text-amber-900">
+          The refresh failed, so this is the last saved scan. {scan.errorMessage}
+        </div>
       )}
       {scan?.status === "FAILED" && (
         <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
@@ -273,6 +278,7 @@ export default function SwingScannerPage() {
           <p className="text-sm text-gray-500 mb-3">
             {stocks.length} of {scan.total} stocks checked, using closing prices of {scan.asOfBar}. Finished{" "}
             {formatDateTime(scan.finishedAt ?? undefined)}.
+            {scan.refreshAfter && ` Shared with everyone. New prices can be fetched after ${formatDateTime(scan.refreshAfter)}.`}
             {scan.usedSavedList && " NSE did not answer, so a saved copy of the list was used."}
           </p>
 
